@@ -1,0 +1,32 @@
+name: TixCraft Watch
+
+on:
+  # 目前只開手動觸發，用來實測 GitHub Actions 的 IP 會不會被 TixCraft 擋。
+  # 確認可行後再加 schedule / 狀態回寫。
+  workflow_dispatch:
+
+jobs:
+  tixcraft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Install Chromium and its system dependencies
+        run: python -m playwright install --with-deps chromium
+
+      - name: Install xvfb
+        run: sudo apt-get install -y xvfb
+
+      - name: Run TixCraft watch (dry-run, headed Chrome under xvfb)
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: xvfb-run -a python tixcraft_watch.py --dry-run
