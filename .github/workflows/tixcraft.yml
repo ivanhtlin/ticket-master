@@ -19,11 +19,17 @@ jobs:
       - name: Install Python dependencies
         run: pip install -r requirements.txt
 
-      - name: Install Chromium and its system dependencies
-        run: python -m playwright install --with-deps chromium
+      - name: Install Chromium system dependencies and xvfb
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            xvfb libnss3 libnspr4 libatk1.0-0 libatk-bridge2.0-0 \
+            libcups2 libdrm2 libxkbcommon0 libxcomposite1 \
+            libxdamage1 libxfixes3 libxrandr2 libgbm1 \
+            libasound2t64
 
-      - name: Install xvfb
-        run: sudo apt-get install -y xvfb
+      - name: Install Playwright browser
+        run: python -m playwright install chromium
 
       - name: Run TixCraft watch (dry-run, headed Chrome under xvfb)
         env:
